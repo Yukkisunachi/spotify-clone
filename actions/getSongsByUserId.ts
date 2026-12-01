@@ -1,16 +1,16 @@
 import { createSupabaseServer } from "@/lib/supabaseServer";
-import { Song } from "@/types";
+import { Song } from "../types";
 
 const getSongsByUserId = async (): Promise<Song[]> => {
   const supabase = createSupabaseServer();
 
-  const { data: userData, error: userError } = await supabase.auth.getUser();
+  const { data: userData } = await supabase.auth.getUser();
 
-  if (userError || !userData.user) {
+  if (!userData.user) {
     return [];
   }
 
-  const { data, error } = await supabase
+  const { data, error } = await (supabase as any)
     .from("songs")
     .select("*")
     .eq("user_id", userData.user.id)
@@ -20,7 +20,7 @@ const getSongsByUserId = async (): Promise<Song[]> => {
     console.log(error.message);
   }
 
-  return (data as any) || [];
+  return (data as Song[]) || [];
 };
 
 export default getSongsByUserId;

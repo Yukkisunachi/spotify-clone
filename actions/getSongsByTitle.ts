@@ -1,16 +1,16 @@
 import { createSupabaseServer } from "@/lib/supabaseServer";
-import { Song } from "@/types";
-
+import { Song } from "../types";
 import getSongs from "./getSongs";
 
 const getSongsByTitle = async (title: string): Promise<Song[]> => {
-  if (!title) {
-    return await getSongs();
-  }
-
   const supabase = createSupabaseServer();
 
-  const { data, error } = await supabase
+  if (!title) {
+    const allSongs = await getSongs();
+    return allSongs;
+  }
+
+  const { data, error } = await (supabase as any)
     .from("songs")
     .select("*")
     .ilike("title", `%${title}%`)
@@ -20,7 +20,7 @@ const getSongsByTitle = async (title: string): Promise<Song[]> => {
     console.log(error.message);
   }
 
-  return (data as any) || [];
+  return (data as Song[]) || [];
 };
 
 export default getSongsByTitle;

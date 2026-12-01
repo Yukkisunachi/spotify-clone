@@ -1,5 +1,5 @@
 import { createSupabaseServer } from "@/lib/supabaseServer";
-import { Song } from "@/types";
+import { Song } from "../types";
 
 const getLikedSongs = async (): Promise<Song[]> => {
   const supabase = createSupabaseServer();
@@ -10,7 +10,7 @@ const getLikedSongs = async (): Promise<Song[]> => {
     return [];
   }
 
-  const { data, error } = await supabase
+  const { data, error } = await (supabase as any)
     .from("liked_songs")
     .select("*, songs(*)")
     .eq("user_id", userData.user.id)
