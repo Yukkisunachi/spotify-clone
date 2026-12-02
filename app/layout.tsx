@@ -1,7 +1,7 @@
 import './globals.css'
 import { Figtree } from 'next/font/google'
 
-import getSongsByUserId from '@/actions/getSongsByUserId'
+import getSongs from '@/actions/getSongs'
 import Player from '@/components/Player'
 import Sidebar from '@/components/Sidebar'
 import SupabaseProvider from '@/providers/SupabaseProvider'
@@ -23,7 +23,7 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode
 }) {
-  const userSongs = await getSongsByUserId()
+  const userSongs = await getSongs()
 
   return (
     <html lang="en">
