@@ -18,10 +18,21 @@ interface PlayerContentProps {
   songUrl: string;
 }
 
+const formatTime = (s: number) => {
+  if (!isFinite(s) || s < 0) return "0:00";
+  const m = Math.floor(s / 60);
+  const sec = Math.floor(s % 60)
+    .toString()
+    .padStart(2, "0");
+  return `${m}:${sec}`;
+};
+
 const PlayerContent: React.FC<PlayerContentProps> = ({ song, songUrl }) => {
   const player = usePlayer();
   const [volume, setVolume] = useState(1);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [position, setPosition] = useState(0);
+  const [duration, setDuration] = useState(0);
 
   const Icon = isPlaying ? BsPauseFill : BsPlayFill;
   const VolumeIcon = volume === 0 ? HiSpeakerXMark : HiSpeakerWave;
@@ -75,6 +86,32 @@ const PlayerContent: React.FC<PlayerContentProps> = ({ song, songUrl }) => {
     };
   }, [sound]);
 
+  // Read the song length once it has loaded
+  useEffect(() => {
+    if (sound) {
+      setDuration(sound.duration());
+    }
+  }, [sound]);
+
+  // Keep the progress bar moving
+  useEffect(() => {
+    if (!sound) return;
+
+    const id = setInterval(() => {
+      const pos = sound.seek();
+      if (typeof pos === "number") {
+        setPosition(pos);
+      }
+    }, 250);
+
+    return () => clearInterval(id);
+  }, [sound]);
+
+  const handleSeek = (value: number) => {
+    setPosition(value);
+    sound?.seek(value);
+  };
+
   const handlePlay = () => {
     if (!isPlaying) {
       play();
@@ -109,23 +146,44 @@ const PlayerContent: React.FC<PlayerContentProps> = ({ song, songUrl }) => {
         </div>
       </div>
 
-      <div className="hidden h-full md:flex justify-center items-center w-full max-w-[722px] gap-x-6">
-        <AiFillStepBackward
-          onClick={onPlayPrevious}
-          size={30}
-          className="text-neutral-400 cursor-pointer hover:text-white transition"
-        />
-        <div
-          onClick={handlePlay}
-          className="flex items-center justify-center h-10 w-10 rounded-full bg-white p-1 cursor-pointer"
-        >
-          <Icon size={30} className="text-black" />
+      <div className="hidden h-full md:flex flex-col justify-center items-center w-full max-w-[722px] gap-y-1">
+        <div className="flex items-center gap-x-6">
+          <AiFillStepBackward
+            onClick={onPlayPrevious}
+            size={30}
+            className="text-neutral-400 cursor-pointer hover:text-white transition"
+          />
+          <div
+            onClick={handlePlay}
+            className="flex items-center justify-center h-10 w-10 rounded-full bg-white p-1 cursor-pointer"
+          >
+            <Icon size={30} className="text-black" />
+          </div>
+          <AiFillStepForward
+            onClick={onPlayNext}
+            size={30}
+            className="text-neutral-400 cursor-pointer hover:text-white transition"
+          />
         </div>
-        <AiFillStepForward
-          onClick={onPlayNext}
-          size={30}
-          className="text-neutral-400 cursor-pointer hover:text-white transition"
-        />
+
+        <div className="flex items-center gap-x-2 w-full">
+          <span className="text-xs text-neutral-400 w-10 text-right">
+            {formatTime(position)}
+          </span>
+          <input
+            type="range"
+            min={0}
+            max={duration || 0}
+            step={1}
+            value={position}
+            onChange={(e) => handleSeek(Number(e.target.value))}
+            aria-label="Seek"
+            className="w-full h-1 accent-green-500 cursor-pointer"
+          />
+          <span className="text-xs text-neutral-400 w-10">
+            {formatTime(duration)}
+          </span>
+        </div>
       </div>
 
       <div className="hidden md:flex w-full justify-end pr-2">
