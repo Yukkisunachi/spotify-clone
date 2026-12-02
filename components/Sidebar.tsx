@@ -5,6 +5,7 @@ import { useMemo } from "react";
 import { twMerge } from "tailwind-merge";
 import { HiHome } from "react-icons/hi";
 import { BiSearch } from "react-icons/bi";
+import { FaUsers } from "react-icons/fa";
 
 import usePlayer from "@/hooks/usePlayer";
 import { Song } from "@/types";
@@ -27,7 +28,7 @@ const Sidebar: React.FC<SidebarProps> = ({ children, songs }) => {
       {
         icon: HiHome,
         label: "Home",
-        active: pathname !== "/search",
+        active: pathname !== "/search" && !pathname.startsWith("/room"),
         href: "/",
       },
       {
@@ -35,6 +36,12 @@ const Sidebar: React.FC<SidebarProps> = ({ children, songs }) => {
         label: "Search",
         active: pathname === "/search",
         href: "/search",
+      },
+      {
+        icon: FaUsers,
+        label: "Listen Together",
+        active: pathname.startsWith("/room"),
+        href: "/room",
       },
     ],
     [pathname]
